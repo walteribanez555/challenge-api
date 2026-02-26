@@ -1,0 +1,33 @@
+node_modules
+# Keep environment variables out of version control
+.env
+# Ignore example env file (should be copied to .env and customized, not committed)
+!.env.example
+
+# Generated files (should be built, not committed)
+/generated/
+src/generated/
+
+
+# Jest
+coverage/
+
+# Build output
+dist/
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-entrypoint.sh
+.docker/
+.dockerignore
+
+# Prisma
+prisma/dev.db
+prisma/.env
+
+# VSCode
+.vscode/
+

@@ -1,0 +1,10 @@
+{
+  "watch": ["src/", "prisma/schema.prisma"],
+  "exec": "ts-node --transpile-only -r tsconfig-paths/register server.ts",
+  "ext": "ts,js,json",
+  "ignore": ["node_modules", "generated/", "dist/", "*.test.ts"],
+  "env": {
+    "NODE_ENV": "development",
+    "TS_NODE_TRANSPILE_ONLY": "true"
+  }
+}

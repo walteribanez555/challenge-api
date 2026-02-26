@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator zod {
+  provider                         = "zod-prisma-types"
+  output                           = "../src/generated/zod"
+  addInputTypeValidation           = "false"
+  createOptionalDefaultValuesTypes = "true"
+  createPartialTypes               = "true"
+  createRelationValuesTypes        = "true"
+  useMultipleFiles                 = "true"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+model Plan {
+  id            String         @id @default(uuid())
+  name          String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  rules         PlanRule[]
+  subscriptions Subscription[]
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  name          String?
+  apiKey        String?        @unique
+  apiSecret     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  status        UserStatus     @default(ACTIVE)
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id        String             @id @default(uuid())
+  userId    String
+  planId    String
+  startDate DateTime           @default(now())
+  endDate   DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  hash      String             @unique
+  status    SubscriptionStatus @default(ACTIVE)
+
+  jobs      Job[]
+  wallet    Wallet?
+
+  plan      Plan               @relation(fields: [planId], references: [id])
+  user      User               @relation(fields: [userId], references: [id])
+}
+
+model PlanRule {
+  id         String   @id @default(uuid())
+  name       String
+  definition Json
+  isActive   Boolean  @default(true)
+  planId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  plan       Plan     @relation(fields: [planId], references: [id])
+}
+
+model Job {
+  id             String       @id @default(uuid())
+  webhook        String?
+  resultUrl      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  status         JobStatus    @default(QUEUED)
+  options        Json?
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+  jobLogs        JobLog[]
+}
+
+model Wallet {
+  id              String        @id @default(uuid())
+  tokenAmount     Float         @default(0)
+  subscriptionId  String        @unique
+  status          WalletStatus  @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  subscription    Subscription  @relation(fields: [subscriptionId], references: [id])
+}
+
+model WalletTransaction {
+  id            String   @id @default(uuid())
+  amount        Float
+  type          WalletTransactionType
+  status        WalletTransactionStatus
+  createdAt     DateTime @default(now())
+}
+
+model JobLog {
+  id        String   @id @default(uuid())
+  info      Json
+  jobId     String
+  createdAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELED
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
+
+enum JobStatus {
+  QUEUED
+  COMPLETED
+  FAILED
+}
+
+enum WalletStatus {
+  ACTIVE
+  INACTIVE
+  FROZEN
+}
+
+enum WalletTransactionStatus { 
+  PENDING
+  COMPLETED
+  CANCELED
+}
+
+enum WalletTransactionType {
+  INGRESS
+  EGRESS
+}
